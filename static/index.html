@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Unsupervised Bank Anomaly Detection and Surveillance Platform. Powered by K-Means, DBSCAN, and Isolation Forest.">
+    <title>AETHERIS // Bank Transaction Anomaly Detection & AML Surveillance</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="brand-container">
+                <div class="brand-logo">
+                    <span class="logo-accent">Æ</span>THERIS
+                </div>
+                <div class="brand-subtitle">AML & ANOMALY SURVEILLANCE</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="btn-tab-dashboard" onclick="switchTab('dashboard')">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    <span>Executive Summary</span>
+                </button>
+                <button class="nav-item" id="btn-tab-queue" onclick="switchTab('queue')">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 14h6v-6H4v6zm0 7h6v-6H4v6zm7 0h9v-6h-9v6zm0-13v6h9V8h-9zM4 4v2h16V4H4z"/></svg>
+                    <span>Surveillance Queue</span>
+                    <span class="badge" id="nav-queue-count">0</span>
+                </button>
+                <button class="nav-item" id="btn-tab-sandbox" onclick="switchTab('sandbox')">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    <span>Sandbox Simulator</span>
+                </button>
+                <button class="nav-item" id="btn-tab-models" onclick="switchTab('models')">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    <span>ML Diagnostics</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="pipeline-status">
+                    <div class="status-indicator online"></div>
+                    <div class="status-details">
+                        <div class="status-title">FastAPI Service</div>
+                        <div class="status-desc">ML Engine Operational</div>
+                    </div>
+                </div>
+                <button class="retrigger-btn" id="btn-retrigger-batch" onclick="retriggerBatchScoring()">
+                    Retrigger Batch Run
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="app-main-content">
+            
+            <!-- Executive Summary Tab -->
+            <section class="tab-content active" id="tab-dashboard">
+                <header class="content-header">
+                    <div>
+                        <h1 class="page-title">Executive Summary</h1>
+                        <p class="page-description">High-level statistical diagnostics and AML risk intelligence from raw transaction batch.</p>
+                    </div>
+                    <div class="header-clock" id="live-clock">2026-05-20 23:45:00</div>
+                </header>
+                
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper purple">
+                            <svg class="stat-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0-2-.9-2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        </div>
+                        <div class="stat-data">
+                            <div class="stat-value" id="stat-total-txns">0</div>
+                            <div class="stat-label">Total Transactions Processed</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper red">
+                            <svg class="stat-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                        </div>
+                        <div class="stat-data">
+                            <div class="stat-value" id="stat-high-risk">0</div>
+                            <div class="stat-label">High-Risk Suspicious Flags</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper orange">
+                            <svg class="stat-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        </div>
+                        <div class="stat-data">
+                            <div class="stat-value" id="stat-avg-risk">0.00</div>
+                            <div class="stat-label">Average Risk Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper pink">
+                            <svg class="stat-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        </div>
+                        <div class="stat-data">
+                            <div class="stat-value" id="stat-anom-rate">0.00%</div>
+                            <div class="stat-label">Statistical Outlier Rate</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Grid -->
+                <div class="dashboard-charts-grid">
+                    <div class="chart-card glass-card">
+                        <h2 class="chart-title">Risk Exposure by Country</h2>
+                        <div class="chart-container">
+                            <canvas id="chart-country-risk"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass-card">
+                        <h2 class="chart-title">Risk Factor by Transaction Type</h2>
+                        <div class="chart-container">
+                            <canvas id="chart-type-risk"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass-card full-width">
+                        <h2 class="chart-title">K-Means Cluster Size Distribution</h2>
+                        <div class="chart-container-large">
+                            <canvas id="chart-cluster-size"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Surveillance Queue Tab -->
+            <section class="tab-content" id="tab-queue">
+                <header class="content-header">
+                    <div>
+                        <h1 class="page-title">Surveillance Queue</h1>
+                        <p class="page-description">Interactive ledger of risk-ranked transactions for compliance analyst review.</p>
+                    </div>
+                </header>
+                
+                <!-- Filter bar -->
+                <div class="filter-bar glass-card">
+                    <div class="filter-group">
+                        <label for="search-input" class="filter-label">Search Ledger</label>
+                        <input type="text" id="search-input" class="form-input search-box" placeholder="Search Txn ID, Country, Segment..." oninput="updateQueue()">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="account-type-filter" class="filter-label">Account Type</label>
+                        <select id="account-type-filter" class="form-input select-filter" onchange="updateQueue()">
+                            <option value="all">All Accounts</option>
+                            <option value="Checking">Checking</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Business">Business</option>
+                            <option value="Student">Student</option>
+                            <option value="Premium">Premium</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group slider-group">
+                        <div class="slider-header">
+                            <label for="risk-slider" class="filter-label">Minimum Risk Score</label>
+                            <span class="slider-val" id="risk-slider-val">0</span>
+                        </div>
+                        <input type="range" id="risk-slider" min="0" max="10" value="0" class="form-slider" oninput="updateRiskSlider(this.value)">
+                    </div>
+                </div>
+                
+                <!-- Queue Layout (Split Screen) -->
+                <div class="queue-split-layout">
+                    <!-- Left: Table -->
+                    <div class="queue-table-wrapper glass-card">
+                        <table class="queue-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Segment</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Country</th>
+                                    <th>Risk Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queue-table-body">
+                                <!-- Dynamically filled -->
+                            </tbody>
+                        </table>
+                        <div class="pagination-container" id="pagination-controls">
+                            <!-- Dynamically filled -->
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Slide-over details -->
+                    <div class="deep-dive-panel glass-card" id="deep-dive-panel">
+                        <div class="empty-panel-state" id="empty-panel-state">
+                            <svg class="empty-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                            <h3>No Transaction Selected</h3>
+                            <p>Click on any transaction record in the ledger to load its deep ML behavioral fingerprint, active risk triggers, and isolation analysis.</p>
+                        </div>
+                        
+                        <div class="panel-details-content hidden" id="panel-details-content">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sandbox Simulator Tab -->
+            <section class="tab-content" id="tab-sandbox">
+                <header class="content-header">
+                    <div>
+                        <h1 class="page-title">Interactive AI Sandbox</h1>
+                        <p class="page-description">Simulate high-risk laundering operations, velocity anomalies, or layering patterns and score them against the ML cluster centroids.</p>
+                    </div>
+                </header>
+                
+                <div class="sandbox-layout">
+                    <!-- Left: Form -->
+                    <div class="sandbox-form-card glass-card">
+                        <div class="presets-section">
+                            <h3 class="section-title">Quick presets</h3>
+                            <div class="preset-buttons">
+                                <button class="preset-btn" onclick="loadPreset('normal')">Legitimate Checking Debit</button>
+                                <button class="preset-btn" onclick="loadPreset('pattern_a')">Pattern A: Structuring Wire</button>
+                                <button class="preset-btn" onclick="loadPreset('pattern_b')">Pattern B: Account Takeover</button>
+                                <button class="preset-btn" onclick="loadPreset('pattern_c')">Pattern C: Layering Transfer</button>
+                            </div>
+                        </div>
+                        
+                        <form id="sandbox-form" onsubmit="submitSandbox(event)">
+                            <h3 class="section-title">Transaction details</h3>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label">Transaction Amount (USD)</label>
+                                    <input type="number" step="0.01" id="sb-amount" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Transaction Type</label>
+                                    <select id="sb-txn-type" class="form-input">
+                                        <option value="Wire Transfer">Wire Transfer</option>
+                                        <option value="ACH">ACH</option>
+                                        <option value="POS Purchase">POS Purchase</option>
+                                        <option value="ATM Withdrawal">ATM Withdrawal</option>
+                                        <option value="Check">Check</option>
+                                        <option value="Direct Deposit">Direct Deposit</option>
+                                        <option value="Internal Transfer">Internal Transfer</option>
+                                        <option value="Bill Payment">Bill Payment</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Transaction Direction</label>
+                                    <select id="sb-direction" class="form-input">
+                                        <option value="Debit">Debit (Outbound)</option>
+                                        <option value="Credit">Credit (Inbound)</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Counterparty Country</label>
+                                    <select id="sb-country" class="form-input" onchange="toggleHighRiskFlag(this.value)">
+                                        <option value="US">US (United States)</option>
+                                        <option value="UK">UK (United Kingdom)</option>
+                                        <option value="CA">CA (Canada)</option>
+                                        <option value="DE">DE (Germany)</option>
+                                        <option value="SG">SG (Singapore)</option>
+                                        <option value="NG">NG (Nigeria)</option>
+                                        <option value="RU">RU (Russia)</option>
+                                        <option value="KY">KY (Cayman Islands)</option>
+                                        <option value="AE">AE (United Arab Emirates)</option>
+                                        <option value="CN">CN (China - Other)</option>
+                                        <option value="BR">BR (Brazil - Other)</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">High-Risk Country Flag</label>
+                                    <select id="sb-high-risk-country" class="form-input select-disabled" disabled>
+                                        <option value="0">0 (Normal Country)</option>
+                                        <option value="1">1 (Laundering / High Risk)</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Structuring Flag</label>
+                                    <select id="sb-structuring-flag" class="form-input">
+                                        <option value="0">0 (Legitimate Amount)</option>
+                                        <option value="1">1 (CTR Structuring / $8.5K-$10K)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <h3 class="section-title">Account behavior</h3>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label">Account Balance (USD)</label>
+                                    <input type="number" step="0.01" id="sb-balance" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Account Age (Months)</label>
+                                    <input type="number" id="sb-acct-age" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Account Type</label>
+                                    <select id="sb-acct-type" class="form-input">
+                                        <option value="Checking">Checking</option>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Student">Student</option>
+                                        <option value="Premium">Premium</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Customer Segment</label>
+                                    <select id="sb-segment" class="form-input">
+                                        <option value="Retail">Retail</option>
+                                        <option value="SME">SME</option>
+                                        <option value="Corporate">Corporate</option>
+                                        <option value="Student">Student</option>
+                                        <option value="Wealth">Wealth</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Prior SARs Filed</label>
+                                    <input type="number" id="sb-sar-count" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">KYC Risk Score (1-5)</label>
+                                    <input type="number" step="0.5" min="1" max="5" id="sb-kyc" class="form-input" required>
+                                </div>
+                            </div>
+                            
+                            <h3 class="section-title">Velocity baseline</h3>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label">Transactions (Last 7 Days)</label>
+                                    <input type="number" id="sb-count-7d" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Transactions (Last 30 Days)</label>
+                                    <input type="number" id="sb-count-30d" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Average Spend (Last 30 Days)</label>
+                                    <input type="number" step="0.01" id="sb-avg-amount" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Maximum Spend (Last 30 Days)</label>
+                                    <input type="number" step="0.01" id="sb-max-amount" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Unique Counterparties (30 Days)</label>
+                                    <input type="number" id="sb-counterparties" class="form-input" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Cross-Border Ratio (30 Days)</label>
+                                    <input type="number" step="0.01" min="0" max="1" id="sb-cross-border-ratio" class="form-input" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Unseen form parts (time) -->
+                            <input type="hidden" id="sb-hour" value="12">
+                            <input type="hidden" id="sb-day" value="2">
+                            <input type="hidden" id="sb-weekend" value="0">
+                            <input type="hidden" id="sb-month" value="5">
+                            <input type="hidden" id="sb-customer-age" value="35">
+                            
+                            <button type="submit" class="submit-sandbox-btn" id="btn-scan-transaction">
+                                Run Anomaly Scan
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Right: Interactive results and animation -->
+                    <div class="sandbox-results-card glass-card">
+                        
+                        <!-- Animated Scanning Screen -->
+                        <div class="scan-animation-screen hidden" id="scan-animation-screen">
+                            <div class="radar-scan-wrapper">
+                                <svg class="radar-svg" viewBox="0 0 200 200">
+                                    <circle cx="100" cy="100" r="90" class="radar-circle ring-3" />
+                                    <circle cx="100" cy="100" r="60" class="radar-circle ring-2" />
+                                    <circle cx="100" cy="100" r="30" class="radar-circle ring-1" />
+                                    <line x1="100" y1="10" x2="100" y2="190" class="radar-line-v" />
+                                    <line x1="10" y1="100" x2="190" y2="100" class="radar-line-h" />
+                                    <div class="radar-sweep"></div>
+                                </svg>
+                                <div class="scan-laser-glow"></div>
+                            </div>
+                            <div class="scan-console" id="scan-console-text">
+                                INITIALIZING TRANSACTION RADAR...
+                            </div>
+                        </div>
+                        
+                        <!-- Initial state -->
+                        <div class="empty-panel-state" id="sandbox-initial-state">
+                            <svg class="empty-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                            <h3>Aetheris ML Engine Ready</h3>
+                            <p>Fill out the ledger form or select one of the anti-money laundering preset profiles on the left. Click "Run Anomaly Scan" to analyze the transaction parameters through our scaling, PCA dimensionality projection, and high-fidelity clustering engine.</p>
+                        </div>
+                        
+                        <!-- Results Pane -->
+                        <div class="sandbox-results-panel hidden" id="sandbox-results-panel">
+                            <!-- Dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Model Performance / Diagnostics Tab -->
+            <section class="tab-content" id="tab-models">
+                <header class="content-header">
+                    <div>
+                        <h1 class="page-title">Model Performance & AML Diagnostics</h1>
+                        <p class="page-description">Unsupervised learning evaluation indices, PCA dimension ratios, and K-Means cluster fingerprints.</p>
+                    </div>
+                </header>
+                
+                <div class="diagnostics-summary-grid">
+                    <div class="diagnostic-stat-card glass-card">
+                        <div class="diag-label">PCA Retained Variance</div>
+                        <div class="diag-value" id="diag-pca-var">0.0%</div>
+                        <div class="diag-sub">Retaining 85% of structural details</div>
+                    </div>
+                    <div class="diagnostic-stat-card glass-card">
+                        <div class="diag-label">PCA Reconstructed Dimensions</div>
+                        <div class="diag-value" id="diag-pca-dims">0</div>
+                        <div class="diag-sub">Dimensions used to avoid dimensions curse</div>
+                    </div>
+                    <div class="diagnostic-stat-card glass-card">
+                        <div class="diag-label">K-Means Silhouette Index</div>
+                        <div class="diag-value" id="diag-kmeans-sil">0.000</div>
+                        <div class="diag-sub">Cohesion and cluster separation index</div>
+                    </div>
+                    <div class="diagnostic-stat-card glass-card">
+                        <div class="diag-label">DBSCAN Structured Outliers</div>
+                        <div class="diag-value" id="diag-dbscan-points">0</div>
+                        <div class="diag-sub" id="diag-dbscan-pct">0.0% of batch flagged as noise</div>
+                    </div>
+                </div>
+                
+                <!-- Performance Curves -->
+                <div class="curves-layout">
+                    <div class="curve-card glass-card">
+                        <h3 class="chart-title">Inertia Elbow Plot (K-Means)</h3>
+                        <div class="curve-chart-wrapper">
+                            <canvas id="curve-inertia"></canvas>
+                        </div>
+                        <p class="curve-caption">The elbow in the inertia curve identifies where adding another cluster yields diminishing returns in within-cluster sum of squares.</p>
+                    </div>
+                    
+                    <div class="curve-card glass-card">
+                        <h3 class="chart-title">Silhouette Score vs K</h3>
+                        <div class="curve-chart-wrapper">
+                            <canvas id="curve-silhouette"></canvas>
+                        </div>
+                        <p class="curve-caption">The silhouette score indicates cluster separation quality. An elevated peak represents compact clusters that are distinct from neighbors.</p>
+                    </div>
+                </div>
+                
+                <!-- Cluster Profiling Fingeprints -->
+                <div class="profiles-section-wrapper glass-card">
+                    <h2 class="chart-title">Cluster Profile Fingerprints (K-Means Groups)</h2>
+                    <p class="section-subtitle">Aggregated mean metrics used by human compliance experts to identify and profile natural transaction behaviors.</p>
+                    <div class="table-scroll-wrapper">
+                        <table class="profiles-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Behavioral Fingerprint / Label</th>
+                                    <th>Transactions</th>
+                                    <th>Mean Amount</th>
+                                    <th>Max Amount</th>
+                                    <th>Mean 7d Count</th>
+                                    <th>Structuring Rate</th>
+                                    <th>High-Risk Dest %</th>
+                                    <th>Avg KYC Score</th>
+                                    <th>Velocity Spike Ratio</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cluster-profiles-table-body">
+                                <!-- Dynamically filled -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+    
+    <!-- Custom JS -->
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+cluster_kmeans,txn_amount_mean,txn_amount_median,txn_amount_max,txn_amount_count,txn_count_7d_mean,is_high_risk_country_mean,cross_border_ratio_30d_mean,structuring_flag_mean,kyc_risk_score_mean,unique_counterparties_30d_mean,amount_vs_avg_ratio_mean,velocity_spike_ratio_mean,account_balance_mean,customer_age_mean,account_age_months_mean,cluster_label
+0,1114.532,366.155,31724.08,2602,6.452,0.332,0.13,0.035,2.307,8.452,6.418,0.97,23803.252,39.104,36.112,Normal: General Checking/Retail Transactions (Cluster 0)
+1,36291.644,36363.27,61748.88,62,5.871,0.048,0.803,0.016,2.29,8.0,36.329,0.905,23820.058,39.145,37.129,Pattern C: High-Value Layering Transfers
+2,839.304,317.505,27692.09,5336,6.359,0.007,0.131,0.003,2.299,8.496,5.004,0.965,24809.167,38.948,35.229,Normal: General Checking/Retail Transactions (Cluster 2)
