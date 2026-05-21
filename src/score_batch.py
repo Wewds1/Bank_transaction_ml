@@ -57,11 +57,17 @@ def run_batch_scoring(raw_data_path: str = "data/raw/bank_transactions.csv",
     Loads raw transaction data, preprocesses, scores using serialized models,
     computes risk scores, and writes results to a SQLite database.
     """
-    print("="*60)
-    print("RUNNING BATCH ANOMALY SCORING JOB")
-    print("="*60)
     
-    models_dir = "models"
+    script_dir = os.path.dirname(os.path.abspath(__file__))  
+    project_root = os.path.dirname(script_dir)  
+    
+    # Use defaults relative to project root if not provided
+    if raw_data_path is None:
+        raw_data_path = os.path.join(project_root, "data/raw/bank_transactions.csv")
+    if db_path is None:
+        db_path = os.path.join(project_root, "outputs/flagged.db")
+    
+    models_dir = os.path.join(project_root, "models")
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     
     # 1. Load Preprocessing Meta & Trained Models

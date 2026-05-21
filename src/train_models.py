@@ -25,14 +25,17 @@ from preprocess import clean_data, engineer_features, build_feature_matrix
 def main():
 
     
-    raw_data_path = "data/raw/bank_transactions.csv"
-    models_dir = "models"
+    script_dir = os.path.dirname(os.path.abspath(__file__))  
+    project_root = os.path.dirname(script_dir)  
+    
+    raw_data_path = os.path.join(project_root, "data/raw/bank_transactions.csv")
+    models_dir = os.path.join(project_root, "models")
     os.makedirs(models_dir, exist_ok=True)
     
     if not os.path.exists(raw_data_path):
         # Fallback if raw file is in root
-        if os.path.exists("bank_transactions.csv"):
-            raw_data_path = "bank_transactions.csv"
+        if os.path.exists(os.path.join(project_root, "bank_transactions.csv")):
+            raw_data_path = os.path.join(project_root, "bank_transactions.csv")
         else:
             raise FileNotFoundError(f"Cannot find bank_transactions.csv. Please ensure it's in the workspace.")
             

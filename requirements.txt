@@ -5,6 +5,7 @@ scipy>=1.11
 matplotlib>=3.7
 seaborn>=0.12
 missingno>=0.5
+jupyterlab>=4.0
 fastapi>=0.110
 uvicorn>=0.29
 joblib>=1.3
